@@ -1,0 +1,14 @@
+{
+  "field": { "width": 800, "height": 600 },
+  "area": { "x": 40, "y": 90, "width": 720, "height": 470 },
+  "lives": 3,
+  "pointsPerHit": 10,
+  "targetRadius": 32,
+  "maxTargets": 4,
+  "difficulty": {
+    "start": { "spawnIntervalMs": 1000, "lifetimeMs": 1800 },
+    "min": { "spawnIntervalMs": 350, "lifetimeMs": 700 },
+    "stepEveryMs": 8000,
+    "factor": 0.88
+  }
+}

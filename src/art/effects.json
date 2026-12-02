@@ -1,0 +1,86 @@
+{
+  "maxActive": 16,
+  "events": {
+    "hit": "hit-burst",
+    "target-lost": "lost-collapse",
+    "life-lost": "life-flash"
+  },
+  "effects": {
+    "hit-burst": {
+      "durationMs": 420,
+      "parts": [
+        {
+          "kind": "ring",
+          "color": "#39ff88",
+          "glow": 18,
+          "alpha": { "from": 1, "to": 0 },
+          "ease": "easeOut",
+          "fromScale": 1,
+          "toScale": 2.2,
+          "lineWidth": 4
+        },
+        {
+          "kind": "sparks",
+          "color": "#d9ffe8",
+          "glow": 10,
+          "alpha": { "from": 1, "to": 0 },
+          "ease": "easeOut",
+          "count": 10,
+          "fromScale": 1.1,
+          "toScale": 2.6,
+          "length": 12,
+          "lineWidth": 3,
+          "angleOffsetDeg": 0
+        }
+      ]
+    },
+    "lost-collapse": {
+      "durationMs": 480,
+      "parts": [
+        {
+          "kind": "ring",
+          "color": "#ffa31a",
+          "glow": 14,
+          "alpha": { "from": 1, "to": 0.1 },
+          "ease": "easeOut",
+          "fromScale": 1.4,
+          "toScale": 0.15,
+          "lineWidth": 4
+        },
+        {
+          "kind": "sparks",
+          "color": "#ff4d6d",
+          "glow": 8,
+          "alpha": { "from": 0.9, "to": 0 },
+          "ease": "linear",
+          "count": 6,
+          "fromScale": 1.8,
+          "toScale": 0.6,
+          "length": 10,
+          "lineWidth": 2,
+          "angleOffsetDeg": 30
+        }
+      ]
+    },
+    "life-flash": {
+      "durationMs": 520,
+      "parts": [
+        {
+          "kind": "flash",
+          "color": "#ff2e4d",
+          "glow": 20,
+          "alpha": { "from": 0.9, "to": 0 },
+          "style": "border",
+          "lineWidth": 12
+        },
+        {
+          "kind": "flash",
+          "color": "#ff2e4d",
+          "glow": 0,
+          "alpha": { "from": 0.12, "to": 0 },
+          "style": "fill"
+        }
+      ]
+    }
+  }
+}

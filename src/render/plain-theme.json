@@ -1,0 +1,9 @@
+{
+  "background": "#1a1f2b",
+  "target": "#e53935",
+  "button": "#1e88e5",
+  "buttonText": "#ffffff",
+  "buttonFontSize": 28,
+  "text": "#ffffff",
+  "fontFamily": "system-ui, sans-serif"
+}

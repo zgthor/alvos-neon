@@ -1,0 +1,35 @@
+{
+  "fontFamily": "system-ui, \"Segoe UI\", Roboto, Arial, sans-serif",
+  "fontWeight": 700,
+  "background": {
+    "color": "#07070f",
+    "grid": {
+      "color": "#191a33",
+      "spacing": 48,
+      "lineWidth": 1
+    }
+  },
+  "target": {
+    "ringColor": "#00e5ff",
+    "timerColor": "#ff3df2",
+    "coreColor": "#00e5ff",
+    "coreAlpha": 0.18,
+    "ringWidth": 4,
+    "timerWidth": 3,
+    "timerGap": 6,
+    "glow": 16
+  },
+  "button": {
+    "fillColor": "#0c1024",
+    "borderColor": "#00e5ff",
+    "textColor": "#f2f6ff",
+    "borderWidth": 3,
+    "cornerRadius": 12,
+    "fontSize": 24,
+    "glow": 14
+  },
+  "text": {
+    "color": "#f2f6ff",
+    "glow": 4
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "floorGain": 0.0001,
+  "events": {
+    "button": "button",
+    "hit": "hit",
+    "target-lost": "lost",
+    "match-end": "end"
+  },
+  "sounds": {
+    "hit": { "wave": "square", "delayMs": 0, "durationMs": 110, "attackMs": 3, "peak": 0.5, "startHz": 880, "endHz": 1760 },
+    "lost": { "wave": "sawtooth", "delayMs": 0, "durationMs": 260, "attackMs": 5, "peak": 0.45, "startHz": 330, "endHz": 140 },
+    "end": { "wave": "triangle", "delayMs": 250, "durationMs": 900, "attackMs": 20, "peak": 0.5, "startHz": 440, "endHz": 110 },
+    "button": { "wave": "sine", "delayMs": 0, "durationMs": 50, "attackMs": 2, "peak": 0.35, "startHz": 1200, "endHz": 1300 }
+  }
+}
