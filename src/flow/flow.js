@@ -19,12 +19,22 @@ export function createGameFlow({ rules, ui, random }) {
     screenTimeMs = 0;
   }
 
-  // Part "active buttons".
-  function activeButtons() {
+  // Part "active buttons" and "waiting buttons" (task G).
+  function isWaiting() {
+    return screen === SCREEN_END && screenTimeMs < ui.endInputDelayMs;
+  }
+
+  function buttonOfScreen() {
     const id = BUTTON_OF_SCREEN[screen];
-    if (!id) return [];
-    if (screen === SCREEN_END && screenTimeMs < ui.endInputDelayMs) return [];
-    return [{ id, ...ui.buttons[id] }];
+    return id ? [{ id, ...ui.buttons[id] }] : [];
+  }
+
+  function activeButtons() {
+    return isWaiting() ? [] : buttonOfScreen();
+  }
+
+  function waitingButtons() {
+    return isWaiting() ? buttonOfScreen() : [];
   }
 
   function contains(button, x, y) {
@@ -81,13 +91,18 @@ export function createGameFlow({ rules, ui, random }) {
     return Math.min(1, Math.max(0, ratio));
   }
 
+  function viewOfButton({ id, label, x, y, width, height }) {
+    return { id, label, x, y, width, height };
+  }
+
   function view() {
     const state = matchState();
     return {
       screen,
       score: state.score,
       lives: state.lives,
-      buttons: activeButtons().map(({ id, label, x, y, width, height }) => ({ id, label, x, y, width, height })),
+      buttons: activeButtons().map(viewOfButton),
+      waitingButtons: waitingButtons().map(viewOfButton),
       targets: state.targets.map((t) => ({
         id: t.id, x: t.x, y: t.y, radius: t.radius, remaining: remainingOf(t, state.elapsedMs),
       })),

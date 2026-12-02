@@ -23,6 +23,14 @@ export function createPlainPainter(theme) {
     ctx.fillText(b.label, b.x + b.width / 2, b.y + b.height / 2);
   }
 
+  // Task G: a button that does not take a tap yet. The same drawing, dimmer.
+  function waitingButton(ctx, b) {
+    ctx.save();
+    ctx.globalAlpha = theme.buttonWaitingAlpha;
+    button(ctx, b);
+    ctx.restore();
+  }
+
   function text(ctx, t) {
     ctx.fillStyle = theme.text;
     ctx.font = `${t.size}px ${theme.fontFamily}`;
@@ -31,5 +39,5 @@ export function createPlainPainter(theme) {
     ctx.fillText(t.text, t.x, t.y);
   }
 
-  return { background, target, button, text };
+  return { background, target, button, waitingButton, text };
 }

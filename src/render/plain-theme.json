@@ -4,6 +4,7 @@
   "button": "#1e88e5",
   "buttonText": "#ffffff",
   "buttonFontSize": 28,
+  "buttonWaitingAlpha": 0.4,
   "text": "#ffffff",
   "fontFamily": "system-ui, sans-serif"
 }

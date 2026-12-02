@@ -26,7 +26,11 @@
     "borderWidth": 3,
     "cornerRadius": 12,
     "fontSize": 24,
-    "glow": 14
+    "glow": 14,
+    "waiting": {
+      "alpha": 0.45,
+      "glow": 4
+    }
   },
   "text": {
     "color": "#f2f6ff",

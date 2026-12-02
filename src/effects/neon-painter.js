@@ -75,16 +75,15 @@ export function createNeonPainter({ theme, pixelRatio = 1 }) {
   }
 
   // TC-06: the rectangle and the label position have the meaning of plain-painter.js.
-  function button(ctx, b) {
+  // `rectGlow` is the glow of the rectangle only.
+  function drawButton(ctx, b, rectGlow) {
     const look = theme.button;
-    ctx.save();
-
     ctx.beginPath();
     ctx.roundRect(b.x, b.y, b.width, b.height, look.cornerRadius);
-    setGlow(ctx, look.glow, look.fillColor);
+    setGlow(ctx, rectGlow, look.fillColor);
     ctx.fillStyle = look.fillColor;
     ctx.fill();
-    setGlow(ctx, look.glow, look.borderColor);
+    setGlow(ctx, rectGlow, look.borderColor);
     ctx.strokeStyle = look.borderColor;
     ctx.lineWidth = look.borderWidth;
     ctx.stroke();
@@ -96,7 +95,20 @@ export function createNeonPainter({ theme, pixelRatio = 1 }) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(b.label, b.x + b.width / 2, b.y + b.height / 2);
+  }
 
+  function button(ctx, b) {
+    ctx.save();
+    drawButton(ctx, b, theme.button.glow);
+    ctx.restore();
+  }
+
+  // Task G: a button that does not take a tap yet. Dimmer, with less glow.
+  function waitingButton(ctx, b) {
+    const { alpha, glow } = theme.button.waiting;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    drawButton(ctx, b, glow);
     ctx.restore();
   }
 
@@ -113,5 +125,5 @@ export function createNeonPainter({ theme, pixelRatio = 1 }) {
     ctx.restore();
   }
 
-  return { background, target, button, text };
+  return { background, target, button, waitingButton, text };
 }

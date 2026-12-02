@@ -15,7 +15,7 @@
     ],
     "end": [
       { "id": "title", "text": "Fim de jogo", "x": 400, "y": 200, "size": 64, "align": "center" },
-      { "id": "score", "text": "Pontuação: {score}", "x": 400, "y": 280, "size": 34, "align": "center" }
+      { "id": "score", "text": "Pontos: {score}", "x": 400, "y": 280, "size": 34, "align": "center" }
     ]
   }
 }
