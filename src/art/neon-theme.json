@@ -19,6 +19,30 @@
     "timerGap": 6,
     "glow": 16
   },
+  "targetTypes": {
+    "bonus": {
+      "ringColor": "#ffd400",
+      "coreColor": "#ffd400",
+      "mark": {
+        "kind": "star",
+        "color": "#fff2a8",
+        "size": 0.6,
+        "lineWidth": 3,
+        "points": 5,
+        "inner": 0.45
+      }
+    },
+    "forbidden": {
+      "ringColor": "#ff1f2f",
+      "coreColor": "#ff1f2f",
+      "mark": {
+        "kind": "cross",
+        "color": "#ff1f2f",
+        "size": 0.5,
+        "lineWidth": 5
+      }
+    }
+  },
   "button": {
     "fillColor": "#0c1024",
     "borderColor": "#00e5ff",

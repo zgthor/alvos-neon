@@ -2,14 +2,21 @@
   "floorGain": 0.0001,
   "events": {
     "button": "button",
-    "hit": "hit",
+    "hit": ["hit", "hit-2", "hit-3", "hit-4"],
     "target-lost": "lost",
-    "match-end": "end"
+    "match-end": "end",
+    "bonus-hit": "bonus",
+    "forbidden-hit": "forbidden"
   },
   "sounds": {
     "hit": { "wave": "square", "delayMs": 0, "durationMs": 110, "attackMs": 3, "peak": 0.257, "startHz": 880, "endHz": 1760 },
     "lost": { "wave": "sawtooth", "delayMs": 0, "durationMs": 260, "attackMs": 5, "peak": 0.45, "startHz": 330, "endHz": 140 },
     "end": { "wave": "triangle", "delayMs": 250, "durationMs": 900, "attackMs": 20, "peak": 0.5, "startHz": 440, "endHz": 110 },
-    "button": { "wave": "sine", "delayMs": 0, "durationMs": 50, "attackMs": 2, "peak": 0.35, "startHz": 1200, "endHz": 1300 }
+    "button": { "wave": "sine", "delayMs": 0, "durationMs": 50, "attackMs": 2, "peak": 0.35, "startHz": 1200, "endHz": 1300 },
+    "hit-2": { "wave": "square", "delayMs": 0, "durationMs": 120, "attackMs": 3, "peak": 0.297, "startHz": 1109, "endHz": 2218 },
+    "hit-3": { "wave": "square", "delayMs": 0, "durationMs": 130, "attackMs": 3, "peak": 0.343, "startHz": 1319, "endHz": 2638 },
+    "hit-4": { "wave": "square", "delayMs": 0, "durationMs": 140, "attackMs": 3, "peak": 0.396, "startHz": 1480, "endHz": 2960 },
+    "bonus": { "wave": "triangle", "delayMs": 80, "durationMs": 220, "attackMs": 3, "peak": 0.474, "startHz": 2093, "endHz": 3136 },
+    "forbidden": { "wave": "square", "delayMs": 0, "durationMs": 320, "attackMs": 4, "peak": 0.266, "startHz": 220, "endHz": 110 }
   }
 }

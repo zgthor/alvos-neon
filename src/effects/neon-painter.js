@@ -3,6 +3,39 @@
 
 const FULL_TURN = 2 * Math.PI;
 const TOP_ANGLE = -Math.PI / 2;
+// The two arms of the cross mark (task J): 45° and 135°.
+const CROSS_ANGLES = [Math.PI / 4, (3 * Math.PI) / 4];
+
+// Task J: one drawer for each mark kind. `h` is the half size of the mark.
+// The caller sets the color, the line width, and the glow before the call.
+const MARK_DRAWERS = {
+  // One closed path of 2 × points corners: distance h at an even corner, inner × h at an odd corner.
+  star(ctx, x, y, h, mark) {
+    const corners = 2 * mark.points;
+    ctx.beginPath();
+    for (let k = 0; k < corners; k += 1) {
+      const angle = TOP_ANGLE + (k * Math.PI) / mark.points;
+      const distance = k % 2 === 0 ? h : mark.inner * h;
+      const px = x + distance * Math.cos(angle);
+      const py = y + distance * Math.sin(angle);
+      if (k === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.stroke();
+  },
+  // Two strokes through the center, each from −h to +h.
+  cross(ctx, x, y, h) {
+    for (const angle of CROSS_ANGLES) {
+      const dx = h * Math.cos(angle);
+      const dy = h * Math.sin(angle);
+      ctx.beginPath();
+      ctx.moveTo(x - dx, y - dy);
+      ctx.lineTo(x + dx, y + dy);
+      ctx.stroke();
+    }
+  },
+};
 
 export function createNeonPainter({ theme, pixelRatio = 1 }) {
   const fontFor = (size) => `${theme.fontWeight} ${size}px ${theme.fontFamily}`;
@@ -41,9 +74,26 @@ export function createNeonPainter({ theme, pixelRatio = 1 }) {
     ctx.restore();
   }
 
-  // TC-05
+  // Task J: the item of `targetTypes` for a special type, else null (the task C look).
+  function specialLook(type) {
+    const types = theme.targetTypes;
+    return types && typeof type === 'string' && Object.hasOwn(types, type) ? types[type] : null;
+  }
+
+  // Task J: the mark in the core, in `mark.color`, with the target glow (TC-07).
+  function drawMark(ctx, t, mark) {
+    setGlow(ctx, theme.target.glow, mark.color);
+    ctx.strokeStyle = mark.color;
+    ctx.lineWidth = mark.lineWidth;
+    MARK_DRAWERS[mark.kind](ctx, t.x, t.y, mark.size * t.radius, mark);
+  }
+
+  // TC-05, task J: the colors and the mark of a special type.
   function target(ctx, t) {
-    const look = theme.target;
+    const special = specialLook(t.type);
+    const look = special
+      ? { ...theme.target, ringColor: special.ringColor, coreColor: special.coreColor }
+      : theme.target;
     ctx.save();
 
     ctx.save();
@@ -70,6 +120,8 @@ export function createNeonPainter({ theme, pixelRatio = 1 }) {
       ctx.arc(t.x, t.y, Math.max(0, t.radius - look.timerGap), TOP_ANGLE, TOP_ANGLE + FULL_TURN * t.remaining);
       ctx.stroke();
     }
+
+    if (special) drawMark(ctx, t, special.mark);
 
     ctx.restore();
   }

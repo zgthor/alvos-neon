@@ -11,6 +11,14 @@ const EASES = {
 
 const lerp = (from, to, k) => from + (to - from) * k;
 
+// The effect id for one event (task H). A list has one id for each combo level:
+// list[clamp(comboLevel, 1, length) - 1]. No integer comboLevel: the first id.
+function idFor(value, event) {
+  if (!Array.isArray(value)) return value;
+  const level = Number.isInteger(event.comboLevel) ? event.comboLevel : 1;
+  return value[Math.min(Math.max(level, 1), value.length) - 1];
+}
+
 function scaleAt(part, p) {
   const ease = EASES[part.ease] ?? EASES.linear;
   return lerp(part.fromScale, part.toScale, ease(p));
@@ -64,11 +72,11 @@ export function createEffects({ data, size, now, pixelRatio: startPixelRatio = 1
     active = active.filter((fx) => isLive(fx, t));
   };
 
-  // TC-09, TC-12
+  // TC-09, TC-12, task H (level lists)
   function handle(event) {
     if (!Object.hasOwn(data.events, event.type)) return;
-    const id = data.events[event.type];
-    if (!Object.hasOwn(data.effects, id)) return;
+    const id = idFor(data.events[event.type], event);
+    if (typeof id !== 'string' || !Object.hasOwn(data.effects, id)) return;
     const startMs = now();
     removeEnded(startMs);
     active.push({ effect: data.effects[id], x: event.x, y: event.y, radius: event.radius, startMs });

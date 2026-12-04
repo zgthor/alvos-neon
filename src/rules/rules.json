@@ -10,5 +10,23 @@
     "min": { "spawnIntervalMs": 350, "lifetimeMs": 700 },
     "stepEveryMs": 8000,
     "factor": 0.88
+  },
+  "combo": {
+    "levels": [
+      { "minStreak": 0, "multiplier": 1 },
+      { "minStreak": 3, "multiplier": 2 },
+      { "minStreak": 6, "multiplier": 3 },
+      { "minStreak": 10, "multiplier": 4 }
+    ]
+  },
+  "targetTypes": {
+    "startNormalCount": 3,
+    "forbiddenGap": 120,
+    "spawnTries": 20,
+    "types": {
+      "normal": { "weight": 70, "lifetimeFactor": 1 },
+      "bonus": { "weight": 15, "lifetimeFactor": 0.75, "pointsFactor": 3, "lostCostsLife": false },
+      "forbidden": { "weight": 15, "lifetimeFactor": 1.5 }
+    }
   }
 }

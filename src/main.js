@@ -4,6 +4,7 @@ import { createEventBus } from './core/events.js';
 import { startLoop } from './core/loop.js';
 import { loadJson } from './core/load-json.js';
 import { createGameFlow } from './flow/flow.js';
+import { createRecord } from './record/record.js';
 import { attachPointer, attachRelease, pointerOptions } from './input/pointer.js';
 import { createRenderer } from './render/renderer.js';
 import { createPlainPainter } from './render/plain-painter.js';
@@ -13,20 +14,23 @@ import { watchDisplay } from './fit/watch-display.js';
 
 const dataUrl = (path) => new URL(path, import.meta.url);
 
-const [core, rules, ui, theme, fitData, inputData] = await Promise.all([
+const [core, rules, ui, theme, fitData, inputData, recordData] = await Promise.all([
   loadJson(dataUrl('./core/core.json')),
   loadJson(dataUrl('./rules/rules.json')),
   loadJson(dataUrl('./flow/ui.json')),
   loadJson(dataUrl('./render/plain-theme.json')),
   loadJson(dataUrl('./fit/fit.json')),
   loadJson(dataUrl('./input/input.json')),
+  loadJson(dataUrl('./record/record.json')),
 ]);
 
 const canvas = document.getElementById('game-canvas');
 const size = rules.field;
 
 const bus = createEventBus();
-const flow = createGameFlow({ rules, ui, random: Math.random });
+// Task K: the only place in game/ that names a browser storage.
+const record = createRecord({ getStorage: () => window.localStorage, key: recordData.storageKey });
+const flow = createGameFlow({ rules, ui, random: Math.random, record });
 const renderer = createRenderer({
   canvas,
   size,
@@ -45,7 +49,7 @@ attachPointer({
   onPoint: (x, y, pointer) => emitAll(flow.pointer(x, y, pointerOptions(pointer, inputData))),
 });
 
-installReviewHook({ target: window, flow, canvas, size });
+installReviewHook({ target: window, flow, canvas, size, area: rules.area });
 
 // EXTENSION: task B
 import { createSoundEngine } from './sound/sound-engine.js';

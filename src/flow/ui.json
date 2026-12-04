@@ -7,15 +7,19 @@
   "texts": {
     "start": [
       { "id": "title", "text": "Alvos Neon", "x": 400, "y": 200, "size": 72, "align": "center" },
-      { "id": "help", "text": "Acerte os alvos antes que eles sumam.", "x": 400, "y": 280, "size": 26, "align": "center" }
+      { "id": "help", "text": "Acerte os alvos antes que eles sumam.", "x": 400, "y": 280, "size": 26, "align": "center" },
+      { "id": "types", "text": "Estrela: mais pontos. X: não toque!", "x": 400, "y": 470, "size": 26, "align": "center" }
     ],
     "match": [
       { "id": "score", "text": "Pontos: {score}", "x": 40, "y": 45, "size": 30, "align": "left" },
+      { "id": "combo", "text": "Combo x{multiplier}", "x": 400, "y": 45, "size": 30, "align": "center", "minComboLevel": 2 },
       { "id": "lives", "text": "Vidas: {lives}", "x": 760, "y": 45, "size": 30, "align": "right" }
     ],
     "end": [
       { "id": "title", "text": "Fim de jogo", "x": 400, "y": 200, "size": 64, "align": "center" },
-      { "id": "score", "text": "Pontos: {score}", "x": 400, "y": 280, "size": 34, "align": "center" }
+      { "id": "score", "text": "Pontos: {score}", "x": 400, "y": 280, "size": 34, "align": "center" },
+      { "id": "best", "text": "Recorde: {best}", "x": 400, "y": 470, "size": 30, "align": "center" },
+      { "id": "newRecord", "text": "Novo recorde!", "x": 400, "y": 520, "size": 34, "align": "center", "newRecord": true }
     ]
   }
 }

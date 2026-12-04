@@ -1,6 +1,8 @@
-// Screens, buttons, texts. See README.md for the high-level form (A-11 to A-14).
+// Screens, buttons, texts. See README.md for the high-level form (A-11 to A-14, task J: queueTypes, task K: record).
 
 import { createMatch } from '../rules/match.js';
+import { comboAt } from '../rules/combo.js';
+import { TARGET_TYPES } from '../rules/target-types.js';
 
 const SCREEN_START = 'start';
 const SCREEN_MATCH = 'match';
@@ -9,10 +11,51 @@ const SCREEN_END = 'end';
 // The button that each screen can show. The match screen has no button.
 const BUTTON_OF_SCREEN = { [SCREEN_START]: 'start', [SCREEN_END]: 'restart' };
 
-export function createGameFlow({ rules, ui, random }) {
+// Length limits of one queueTypes list (task J). A contract, not a tunable value.
+const QUEUE_LIST_LIMITS = [1, 100];
+
+// Task K: the record with no storage, when the caller gives none. Same rules as the block record.
+function createMemoryRecord() {
+  let best = 0;
+  function submit(score) {
+    if (!(Number.isSafeInteger(score) && score >= 0)) {
+      throw new RangeError(`submit: score must be a safe integer >= 0, got ${score}`);
+    }
+    const previous = best;
+    const isNew = score > previous;
+    if (isNew) best = score;
+    return { best, previous, isNew };
+  }
+  return { best: () => best, submit };
+}
+
+function checkRecord(record) {
+  if (record === undefined) return;
+  const isRecord = record !== null && typeof record === 'object'
+    && typeof record.best === 'function' && typeof record.submit === 'function';
+  if (!isRecord) throw new RangeError('createGameFlow: record must be absent or an object with best() and submit()');
+}
+
+// Task K: the optional text field `newRecord` is a boolean.
+function checkTexts(texts) {
+  for (const [screenName, list] of Object.entries(texts)) {
+    list.forEach((text, i) => {
+      if (Object.hasOwn(text, 'newRecord') && typeof text.newRecord !== 'boolean') {
+        throw new RangeError(`createGameFlow: texts.${screenName}[${i}].newRecord must be a boolean`);
+      }
+    });
+  }
+}
+
+export function createGameFlow({ rules, ui, random, record: givenRecord }) {
+  checkRecord(givenRecord);
+  checkTexts(ui.texts);
+  const record = givenRecord ?? createMemoryRecord();
+  let recordState = { best: record.best(), isNew: false }; // task K
   let screen = SCREEN_START;
   let screenTimeMs = 0;
   let match = null;
+  const typeQueue = []; // types of the next targets, for the life of the flow (task J)
 
   function setScreen(next) {
     screen = next;
@@ -47,13 +90,26 @@ export function createGameFlow({ rules, ui, random }) {
   }
 
   function startMatch() {
-    match = createMatch({ rules, random });
+    match = createMatch({ rules, random, typeQueue });
+    recordState = { best: recordState.best, isNew: false };
     setScreen(SCREEN_MATCH);
+  }
+
+  // After a match-end: the end screen, and one submit of the final score (task K).
+  function endMatchIfOver(events) {
+    if (!events.some((e) => e.type === 'match-end')) return;
+    setScreen(SCREEN_END);
+    const { best, isNew } = record.submit(match.snapshot().score);
+    recordState = { best, isNew };
   }
 
   // Part "pointer". Buttons ignore `options`.
   function pointer(x, y, options) {
-    if (screen === SCREEN_MATCH) return match.pointer(x, y, options);
+    if (screen === SCREEN_MATCH) {
+      const events = match.pointer(x, y, options);
+      endMatchIfOver(events); // task J: a forbidden hit can end the match
+      return events;
+    }
     const button = activeButtons().find((b) => contains(b, x, y));
     if (!button) return [];
     startMatch();
@@ -66,12 +122,33 @@ export function createGameFlow({ rules, ui, random }) {
     screenTimeMs += dtMs;
     if (screen !== SCREEN_MATCH) return [];
     const events = match.update(dtMs);
-    if (events.some((e) => e.type === 'match-end')) setScreen(SCREEN_END);
+    endMatchIfOver(events);
     return events;
   }
 
+  // Task J: adds the names at the end of the queue. A bad list throws and changes nothing.
+  function queueTypes(list) {
+    const [min, max] = QUEUE_LIST_LIMITS;
+    if (!Array.isArray(list) || list.length < min || list.length > max) {
+      throw new RangeError(`queueTypes: the list must be an array of ${min} to ${max} type names`);
+    }
+    list.forEach((name, i) => {
+      if (!TARGET_TYPES.includes(name)) throw new RangeError(`queueTypes: list[${i}] is not a target type`);
+    });
+    typeQueue.push(...list);
+  }
+
+  // Combo with no match: streak 0, level 1 (task H).
+  function comboBeforeMatch() {
+    const streak = 0;
+    const { level, multiplier } = comboAt(rules.combo.levels, streak);
+    return { streak, level, multiplier, levels: rules.combo.levels.length };
+  }
+
   function matchState() {
-    if (!match) return { score: 0, lives: rules.lives, elapsedMs: 0, targets: [] };
+    if (!match) {
+      return { score: 0, lives: rules.lives, elapsedMs: 0, targets: [], combo: comboBeforeMatch() };
+    }
     return match.snapshot();
   }
 
@@ -83,7 +160,20 @@ export function createGameFlow({ rules, ui, random }) {
 
   // Part "view".
   function fillText(text, state) {
-    return text.replaceAll('{score}', String(state.score)).replaceAll('{lives}', String(state.lives));
+    return text
+      .replaceAll('{best}', String(recordState.best))
+      .replaceAll('{score}', String(state.score))
+      .replaceAll('{lives}', String(state.lives))
+      .replaceAll('{multiplier}', String(state.combo.multiplier))
+      .replaceAll('{streak}', String(state.combo.streak));
+  }
+
+  // A text with `minComboLevel` shows only from that combo level (task H).
+  // A text with `newRecord` shows only when it equals `isNew` of the record (task K).
+  function isShown(text, combo) {
+    const comboShown = text.minComboLevel === undefined || combo.level >= text.minComboLevel;
+    const recordShown = text.newRecord === undefined || text.newRecord === recordState.isNew;
+    return comboShown && recordShown;
   }
 
   function remainingOf(target, elapsedMs) {
@@ -101,14 +191,18 @@ export function createGameFlow({ rules, ui, random }) {
       screen,
       score: state.score,
       lives: state.lives,
+      combo: { ...state.combo },
+      record: { ...recordState },
       buttons: activeButtons().map(viewOfButton),
       waitingButtons: waitingButtons().map(viewOfButton),
       targets: state.targets.map((t) => ({
-        id: t.id, x: t.x, y: t.y, radius: t.radius, remaining: remainingOf(t, state.elapsedMs),
+        id: t.id, type: t.type, x: t.x, y: t.y, radius: t.radius, remaining: remainingOf(t, state.elapsedMs),
       })),
-      texts: (ui.texts[screen] || []).map((t) => ({ ...t, text: fillText(t.text, state) })),
+      texts: (ui.texts[screen] || [])
+        .filter((t) => isShown(t, state.combo))
+        .map((t) => ({ ...t, text: fillText(t.text, state) })),
     };
   }
 
-  return { screen: () => screen, pointer, update, clickables, view };
+  return { screen: () => screen, pointer, update, clickables, view, queueTypes };
 }
