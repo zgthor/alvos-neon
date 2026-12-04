@@ -1,4 +1,4 @@
-// Review hook (C-5). See README.md (A-14, task H, task J, task K). It only reads, except queueTypes.
+// Review hook (C-5). See README.md (A-14, task H, task J, task K, task U). It only reads, except queueTypes.
 
 // missPoint() divides `area` into MISS_GRID × MISS_GRID equal cells (task H spec, "Interface").
 const MISS_GRID = 3;
@@ -33,6 +33,14 @@ export function installReviewHook({ target, flow, canvas, size, area }) {
   function record() {
     const { best, isNew } = flow.view().record;
     return { best, isNew };
+  }
+
+  // Task U: the state and the center of the mute button, in CSS px. Null with no mute button.
+  function mute() {
+    const button = flow.view().mute;
+    if (!button) return null;
+    const center = { x: button.x + button.width / 2, y: button.y + button.height / 2 };
+    return { muted: button.muted, ...toCss(center, canvas.getBoundingClientRect()) };
   }
 
   function cellCenters() {
@@ -71,5 +79,6 @@ export function installReviewHook({ target, flow, canvas, size, area }) {
     targets,
     queueTypes,
     record,
+    mute,
   });
 }

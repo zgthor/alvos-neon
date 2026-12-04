@@ -1,4 +1,5 @@
-// Screens, buttons, texts. See README.md for the high-level form (A-11 to A-14, task J: queueTypes, task K: record).
+// Screens, buttons, texts. See README.md for the high-level form (A-11 to A-14, task J: queueTypes, task K: record,
+// task U: mute button).
 
 import { createMatch } from '../rules/match.js';
 import { comboAt } from '../rules/combo.js';
@@ -10,6 +11,9 @@ const SCREEN_END = 'end';
 
 // The button that each screen can show. The match screen has no button.
 const BUTTON_OF_SCREEN = { [SCREEN_START]: 'start', [SCREEN_END]: 'restart' };
+
+// The event of a tap in the mute button (task U). A contract, not a tunable value.
+const EVENT_MUTE = 'mute';
 
 // Length limits of one queueTypes list (task J). A contract, not a tunable value.
 const QUEUE_LIST_LIMITS = [1, 100];
@@ -36,6 +40,41 @@ function checkRecord(record) {
   if (!isRecord) throw new RangeError('createGameFlow: record must be absent or an object with best() and submit()');
 }
 
+// Task U: the mute switch with no storage, when the caller gives none. First sound on.
+function createMemoryMute() {
+  let muted = false;
+  function toggle() {
+    muted = !muted;
+    return muted;
+  }
+  return { muted: () => muted, toggle };
+}
+
+function checkMute(mute) {
+  if (mute === undefined) return;
+  const isMute = mute !== null && typeof mute === 'object'
+    && typeof mute.muted === 'function' && typeof mute.toggle === 'function';
+  if (!isMute) throw new RangeError('createGameFlow: mute must be absent or an object with muted() and toggle()');
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.length > 0;
+}
+
+// Task U: the optional mute button of ui.json.
+function checkMuteButton(button) {
+  if (button === undefined) return;
+  const fail = (detail) => { throw new RangeError(`createGameFlow: ui.mute ${detail}`); };
+  if (button === null || typeof button !== 'object' || Array.isArray(button)) fail('must be an object');
+  for (const key of ['x', 'y', 'width', 'height']) {
+    if (typeof button[key] !== 'number' || !Number.isFinite(button[key])) fail(`.${key} must be a finite number`);
+  }
+  if (!(button.width > 0 && button.height > 0)) fail('.width and .height must be more than 0');
+  const { labels } = button;
+  if (labels === null || typeof labels !== 'object') fail('.labels must be an object');
+  if (!isNonEmptyString(labels.on) || !isNonEmptyString(labels.off)) fail('.labels.on and .labels.off must be non-empty strings');
+}
+
 // Task K: the optional text field `newRecord` is a boolean.
 function checkTexts(texts) {
   for (const [screenName, list] of Object.entries(texts)) {
@@ -47,10 +86,14 @@ function checkTexts(texts) {
   }
 }
 
-export function createGameFlow({ rules, ui, random, record: givenRecord }) {
+export function createGameFlow({ rules, ui, random, record: givenRecord, mute: givenMute }) {
   checkRecord(givenRecord);
+  checkMute(givenMute);
+  checkMuteButton(ui.mute);
   checkTexts(ui.texts);
   const record = givenRecord ?? createMemoryRecord();
+  const mute = givenMute ?? createMemoryMute(); // task U
+  const muteButton = ui.mute ?? null; // task U: absent, the flow operates as before task U
   let recordState = { best: record.best(), isNew: false }; // task K
   let screen = SCREEN_START;
   let screenTimeMs = 0;
@@ -104,7 +147,12 @@ export function createGameFlow({ rules, ui, random, record: givenRecord }) {
   }
 
   // Part "pointer". Buttons ignore `options`.
+  // Task U: first, on each screen, a point in the mute button toggles the mute and changes nothing else.
   function pointer(x, y, options) {
+    if (muteButton && contains(muteButton, x, y)) {
+      mute.toggle();
+      return [{ type: EVENT_MUTE, muted: mute.muted() }];
+    }
     if (screen === SCREEN_MATCH) {
       const events = match.pointer(x, y, options);
       endMatchIfOver(events); // task J: a forbidden hit can end the match
@@ -185,6 +233,14 @@ export function createGameFlow({ rules, ui, random, record: givenRecord }) {
     return { id, label, x, y, width, height };
   }
 
+  // Task U: the mute button, with the label of the state. Not a clickable.
+  function viewOfMute() {
+    if (!muteButton) return null;
+    const muted = mute.muted();
+    const { x, y, width, height, labels } = muteButton;
+    return { x, y, width, height, label: muted ? labels.off : labels.on, muted };
+  }
+
   function view() {
     const state = matchState();
     return {
@@ -201,6 +257,7 @@ export function createGameFlow({ rules, ui, random, record: givenRecord }) {
       texts: (ui.texts[screen] || [])
         .filter((t) => isShown(t, state.combo))
         .map((t) => ({ ...t, text: fillText(t.text, state) })),
+      mute: viewOfMute(),
     };
   }
 

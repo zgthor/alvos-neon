@@ -7,6 +7,17 @@
     "bonus-hit": "bonus-sparkle",
     "forbidden-hit": "forbidden-shock"
   },
+  "clearOn": {
+    "match-end": [
+      "hit-burst",
+      "hit-burst-2",
+      "hit-burst-3",
+      "hit-burst-4",
+      "lost-collapse",
+      "bonus-sparkle",
+      "forbidden-shock"
+    ]
+  },
   "effects": {
     "hit-burst": {
       "durationMs": 420,

@@ -1,7 +1,9 @@
-// Connects the effects engine to the event bus. See README.md, part "Connection" (TC-13).
+// Connects the effects engine to the event bus. See README.md, part "Connection" (TC-13, task T).
 
-export function connectEffects({ bus, effects, events }) {
-  const removers = Object.keys(events).map((type) => {
+// One handler for each type in the keys of `events` or of `clearOn`, never two for one type.
+export function connectEffects({ bus, effects, events, clearOn = {} }) {
+  const types = new Set([...Object.keys(events), ...Object.keys(clearOn)]);
+  const removers = [...types].map((type) => {
     const unsubscribe = bus.on(type, effects.handle);
     return typeof unsubscribe === 'function' ? unsubscribe : () => bus.off(type, effects.handle);
   });

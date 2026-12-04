@@ -1,0 +1,47 @@
+{
+  "fallback": "en",
+  "languages": {
+    "pt": {
+      "tag": "pt-BR",
+      "texts": {
+        "buttons.start.label": "Jogar",
+        "buttons.restart.label": "Jogar de novo",
+        "mute.labels.on": "Som: sim",
+        "mute.labels.off": "Som: não",
+        "texts.start.title": "Alvos Neon",
+        "texts.start.help": "Acerte os alvos antes que eles sumam.",
+        "texts.start.types": "Estrela: mais pontos. X: não toque!",
+        "texts.match.score": "Pontos: {score}",
+        "texts.match.combo": "Combo x{multiplier}",
+        "texts.match.lives": "Vidas: {lives}",
+        "texts.end.title": "Fim de jogo",
+        "texts.end.score": "Pontos: {score}",
+        "texts.end.best": "Recorde: {best}",
+        "texts.end.newRecord": "Novo recorde!",
+        "page.title": "Alvos Neon",
+        "page.canvasLabel": "Jogo Alvos Neon"
+      }
+    },
+    "en": {
+      "tag": "en",
+      "texts": {
+        "buttons.start.label": "Play",
+        "buttons.restart.label": "Play again",
+        "mute.labels.on": "Sound: on",
+        "mute.labels.off": "Sound: off",
+        "texts.start.title": "Alvos Neon",
+        "texts.start.help": "Hit the targets before they disappear.",
+        "texts.start.types": "Star: more points. X: do not touch!",
+        "texts.match.score": "Score: {score}",
+        "texts.match.combo": "Combo x{multiplier}",
+        "texts.match.lives": "Lives: {lives}",
+        "texts.end.title": "Game over",
+        "texts.end.score": "Score: {score}",
+        "texts.end.best": "Best: {best}",
+        "texts.end.newRecord": "New record!",
+        "page.title": "Alvos Neon",
+        "page.canvasLabel": "Alvos Neon game"
+      }
+    }
+  }
+}

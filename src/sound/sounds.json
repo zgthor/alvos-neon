@@ -1,5 +1,6 @@
 {
   "floorGain": 0.0001,
+  "muteRampMs": 20,
   "events": {
     "button": "button",
     "hit": ["hit", "hit-2", "hit-3", "hit-4"],

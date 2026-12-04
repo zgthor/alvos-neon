@@ -1,4 +1,4 @@
-// Renderer. See README.md (A-18, task E: resize, task G: waiting buttons).
+// Renderer. See README.md (A-18, task E: resize, task G: waiting buttons, task U: mute button).
 
 const MIN_CANVAS_PIXELS = 1;
 
@@ -28,6 +28,7 @@ export function createRenderer({ canvas, size, pixelRatio = 1, painter }) {
     for (const target of view.targets) currentPainter.target(ctx, target);
     for (const button of view.buttons) currentPainter.button(ctx, button);
     for (const button of view.waitingButtons || []) currentPainter.waitingButton(ctx, button);
+    if (typeof view.mute === 'object' && view.mute !== null) currentPainter.button(ctx, view.mute);
     for (const text of view.texts) currentPainter.text(ctx, text);
     for (const layer of layers) layer(ctx, view, timeMs);
   }

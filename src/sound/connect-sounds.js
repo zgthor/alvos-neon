@@ -1,19 +1,7 @@
 // Connects bus events to sounds. High-level form: ./README.md, part "Connection".
 
-// The event types of task A (docs/specs/task-a-basic-game.md) and of task J
-// (docs/specs/task-j-special-targets.md). A contract, not a tunable value.
-const EVENT_TYPES = Object.freeze([
-  'button',
-  'match-start',
-  'target-spawn',
-  'hit',
-  'target-lost',
-  'life-lost',
-  'match-end',
-  'bonus-hit',
-  'forbidden-hit',
-  'target-gone',
-]);
+// The event types of task A and task J: the only list is in event-types.js (task U).
+import { EVENT_TYPES } from './event-types.js';
 
 function checkName(name, engine, path) {
   if (typeof name !== 'string' || !engine.has(name)) {

@@ -4,7 +4,10 @@ import { createEventBus } from './core/events.js';
 import { startLoop } from './core/loop.js';
 import { loadJson } from './core/load-json.js';
 import { createGameFlow } from './flow/flow.js';
+import { localizeUi } from './flow/localize-ui.js';
+import { createTexts } from './lang/language.js';
 import { createRecord } from './record/record.js';
+import { createMuteSwitch } from './mute/mute-switch.js';
 import { attachPointer, attachRelease, pointerOptions } from './input/pointer.js';
 import { createRenderer } from './render/renderer.js';
 import { createPlainPainter } from './render/plain-painter.js';
@@ -14,7 +17,7 @@ import { watchDisplay } from './fit/watch-display.js';
 
 const dataUrl = (path) => new URL(path, import.meta.url);
 
-const [core, rules, ui, theme, fitData, inputData, recordData] = await Promise.all([
+const [core, rules, ui, theme, fitData, inputData, recordData, muteData, textData] = await Promise.all([
   loadJson(dataUrl('./core/core.json')),
   loadJson(dataUrl('./rules/rules.json')),
   loadJson(dataUrl('./flow/ui.json')),
@@ -22,15 +25,23 @@ const [core, rules, ui, theme, fitData, inputData, recordData] = await Promise.a
   loadJson(dataUrl('./fit/fit.json')),
   loadJson(dataUrl('./input/input.json')),
   loadJson(dataUrl('./record/record.json')),
+  loadJson(dataUrl('./mute/mute.json')),
+  loadJson(dataUrl('./lang/texts.json')),
 ]);
 
 const canvas = document.getElementById('game-canvas');
 const size = rules.field;
 
 const bus = createEventBus();
-// Task K: the only place in game/ that names a browser storage.
+// Task V: the language of the browser selects the texts of the flow and of the page.
+const texts = createTexts({ data: textData, browser: navigator });
+// Task K and task U: the only place in game/ that names a browser storage.
 const record = createRecord({ getStorage: () => window.localStorage, key: recordData.storageKey });
-const flow = createGameFlow({ rules, ui, random: Math.random, record });
+const muteSwitch = createMuteSwitch({ getStorage: () => window.localStorage, key: muteData.storageKey });
+const flow = createGameFlow({ rules, ui: localizeUi(ui, texts.text), random: Math.random, record, mute: muteSwitch });
+document.title = texts.text('page.title');
+document.documentElement.lang = texts.tag;
+canvas.setAttribute('aria-label', texts.text('page.canvasLabel'));
 const renderer = createRenderer({
   canvas,
   size,
@@ -54,13 +65,23 @@ installReviewHook({ target: window, flow, canvas, size, area: rules.area });
 // EXTENSION: task B
 import { createSoundEngine } from './sound/sound-engine.js';
 import { connectSounds } from './sound/connect-sounds.js';
-const soundData = await loadJson(dataUrl('./sound/sounds.json'));
+import { createMusic } from './sound/music.js';
+import { connectMusic } from './sound/connect-music.js';
+const [soundData, musicData] = await Promise.all([
+  loadJson(dataUrl('./sound/sounds.json')),
+  loadJson(dataUrl('./art/music.json')),
+]);
 const soundEngine = createSoundEngine({
   createContext: () => new AudioContext(),
   floorGain: soundData.floorGain,
   sounds: soundData.sounds,
+  muteRampMs: soundData.muteRampMs,
 });
 connectSounds({ bus, engine: soundEngine, events: soundData.events });
+// Task U: the saved mute state, the music during a match, and one master gain for all sound.
+soundEngine.setMuted(muteSwitch.muted());
+const music = createMusic({ getAudio: () => soundEngine.audio(), floorGain: soundData.floorGain, music: musicData });
+connectMusic({ bus, music, engine: soundEngine, events: musicData.events });
 // A touch pointerdown does not unlock the sound on a phone; a release does (task E).
 attachRelease({ canvas, onRelease: () => soundEngine.unlock() });
 
@@ -75,7 +96,7 @@ const [neonTheme, effectsData] = await Promise.all([
 const artPixelRatio = window.devicePixelRatio || 1;
 renderer.setPainter(createNeonPainter({ theme: neonTheme, pixelRatio: artPixelRatio }));
 const effects = createEffects({ data: effectsData, size, pixelRatio: artPixelRatio, now: () => performance.now() });
-connectEffects({ bus, effects, events: effectsData.events });
+connectEffects({ bus, effects, events: effectsData.events, clearOn: effectsData.clearOn });
 renderer.addLayer(effects.layer);
 
 // Task E: the page color has one source, the art data.
@@ -102,6 +123,7 @@ startLoop({
   maxFrameMs: core.maxFrameMs,
   onFrame: (dtMs, timeMs) => {
     emitAll(flow.update(dtMs));
+    music.update(); // task U: after the events of the frame
     renderer.draw(flow.view(), timeMs);
   },
 });
